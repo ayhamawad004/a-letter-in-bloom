@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>a letter for you</title>
+  <meta name="description" content="Open it when you have a quiet minute.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="a letter for you">
+  <meta property="og:description" content="Open it when you have a quiet minute.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/xanh-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/scene.js">
+  <link rel="modulepreload" href="js/gl.js">
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <main id="stage">
+    <p id="caption"></p>
+    <button id="touch" type="button" hidden></button>
+    <p id="hint"></p>
+    <p id="voice" aria-live="polite"></p>
+  </main>
+
+  <div id="code" aria-hidden="true"><pre id="sheet"></pre></div>
+
+  <button id="again" type="button" hidden>read it again</button>
+  <button id="sound" type="button" aria-pressed="true">sound on</button>
+
+  <section id="plain"><p id="plain-text"></p></section>
+  <noscript><p class="noscript">This letter needs JavaScript to open. Turn it on and refresh the page.</p></noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "a-letter-in-bloom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A letter that opens, and becomes a rose.",
+  "scripts": {
+    "start": "node tests/serve.mjs 5173",
+    "test": "node tests/e2e.mjs"
+  },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}
