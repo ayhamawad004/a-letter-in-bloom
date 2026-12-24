@@ -7,9 +7,9 @@ export const LETTER = {
   // The letter itself: one to four lines, about 30 characters each.
   // The last line is written in red ink.
   lines: [
-    "If I could give you one thing,",
-    "I'd let you see yourself",
-    "the way I do.",
+    "I'm sorry I've been a little busy lately and haven't had as much time for you as I'd like,",
+    "I really wish I could spend more time with you",
+    "Just don't ever think that you're not important to me, because you really are ❤️.",
   ],
 
   // Shown over the rose once it has bloomed.
