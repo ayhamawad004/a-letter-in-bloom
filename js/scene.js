@@ -1,8 +1,5 @@
 import { LETTER } from "./letter.js";
 
-// This is the real source of what you are
-// looking at. It scrolls as it runs.
-
 const { PI, sin, cos, exp, abs, sqrt } = Math;
 const { min, max, floor, random } = Math;
 const TAU = PI * 2;
@@ -457,5 +454,3 @@ void main() {
   vSolid = solid;
   vAlpha = alpha * uFade;
 }`;
-
-// some feelings stay.

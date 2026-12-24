@@ -68,8 +68,6 @@ export function createPetals(calm) {
           alpha = amount * (0.35 + 0.3 * Math.sin(time * 1.3 * speed + p.phase));
           warmth = -1;
         }
-        // Behind the code, petals dim so the text stays legible.
-        if (view.inPanel(x, y)) alpha *= 0.35;
         data.set([x, y, size, blur, p.angle, flip, Math.max(0, alpha), warmth], i * PETAL_FLOATS);
       });
     },

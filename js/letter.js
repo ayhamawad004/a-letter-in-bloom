@@ -13,8 +13,5 @@ export const LETTER = {
   ],
 
   // Shown over the rose once it has bloomed.
-  ending: "yourself, the way I do",
-
-  // Typed as the very last line of the code panel.
-  lastLine: "// this one is yours, Zeyen.",
+  ending: "sorry zeyen, love you SM <3",
 };

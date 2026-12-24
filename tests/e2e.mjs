@@ -102,15 +102,15 @@ const scenarios = [
     check("fully bloomed", (await t.get("uBloom")) === 1 && (await t.get("uGather")) === 1);
     await page.waitForSelector("#again:not([hidden])"); await t.settled(1800);
     check("layout with rose", !(await t.fits()).length, await t.fits());
-    check("code panel ends on the last line", (await page.textContent("#sheet .last")) === "// this one is yours, Zeyen.");
-    check("last line is on screen", await page.evaluate(() => { const r = document.querySelector("#sheet .last").getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }));
+    check("closing words", (await page.textContent("#caption")) === "sorry zeyen, love you SM <3");
+    check("no code on screen", (await page.locator("#code, pre").count()) === 0);
     await t.shot("rose");
     const yaw = await t.get("uYaw");
     await page.mouse.move(900, 400); await page.mouse.down(); await page.mouse.move(1200, 420, { steps: 12 }); await page.mouse.up();
     check("dragging turns the rose", (await t.get("uYaw")) - yaw > 1.5);
     check("hint leaves after dragging", !(await page.evaluate(() => document.getElementById("hint").classList.contains("on"))));
     const before = await t.shed();
-    await page.mouse.click(993, 280); await t.settled(150);
+    await page.mouse.click(720, 280); await t.settled(150);
     check("clicking the rose sheds petals", (await t.shed()) >= before + 3, [before, await t.shed()]);
     const y2 = await t.get("uYaw"); await page.keyboard.press("ArrowLeft"); await t.settled(400);
     check("arrow keys turn it", (await t.get("uYaw")) < y2);
@@ -134,7 +134,7 @@ const scenarios = [
     await page.tap("#touch"); await t.phase("rose"); await page.waitForSelector("#again:not([hidden])"); await t.settled(1500);
     check("layout with rose", !(await t.fits()).length, await t.fits());
     await t.shot("rose");
-    const before = await t.shed(); await page.touchscreen.tap(195, 190); await t.settled(150);
+    const before = await t.shed(); await page.touchscreen.tap(195, 260); await t.settled(150);
     check("tapping the rose sheds petals", (await t.shed()) >= before + 3);
     const yaw = await t.get("uYaw");
     const cdp = await page.context().newCDPSession(page);

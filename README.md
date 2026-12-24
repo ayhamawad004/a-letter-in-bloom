@@ -2,7 +2,7 @@
 
 An envelope closed with a heart. Break the seal, the letter slides out and types itself; let the letter go, and it comes apart into its own characters and becomes a rose.
 
-Everything on screen is woven from typed letters. The envelope is made of the words of the letter, the heart is made of a name, and the rose is built from those same characters. Beside it scrolls the code that is drawing it: the panel loads the real `js/scene.js` and follows along section by section.
+Everything on screen is woven from typed letters. The envelope is made of the words of the letter, the heart is made of a name, and the rose is built from those same characters.
 
 Live: https://ayhamawad004.github.io/a-letter-in-bloom/
 
@@ -20,7 +20,7 @@ Any static server works. Opening `index.html` straight from disk does not, becau
 
 ## Make it yours
 
-All the words live in [`js/letter.js`](js/letter.js): the greeting, the lines of the letter, the caption over the rose and the last line of code. Keep the letter to one to four lines of about 30 characters, in a Latin alphabet (joined scripts such as Arabic would need a different text renderer).
+All the words live in [`js/letter.js`](js/letter.js): the greeting, the lines of the letter and the closing words over the rose. Keep the letter to one to four lines of about 30 characters, in a Latin alphabet (joined scripts such as Arabic would need a different text renderer).
 
 ## Deploy
 
@@ -44,11 +44,10 @@ The suite plays the whole story in installed Google Chrome: mouse, touch, keyboa
 | File | What it does |
 | --- | --- |
 | `js/letter.js` | The words |
-| `js/scene.js` | Shapes and motion of every character; also the text shown on screen |
+| `js/scene.js` | Shapes and motion of every character |
 | `js/gl.js` | WebGL renderer |
 | `js/main.js` | Story, layout and interaction |
 | `js/petals.js` | Loose petals and dust |
-| `js/code.js` | The code panel |
 | `js/sound.js` | Music, synthesised in the browser |
 
 ## Credits

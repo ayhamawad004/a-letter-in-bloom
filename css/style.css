@@ -3,12 +3,6 @@
   src: url("../fonts/xanh-mono-latin-400-normal.woff2") format("woff2");
   font-display: swap;
 }
-@font-face {
-  font-family: "Xanh Mono";
-  src: url("../fonts/xanh-mono-latin-400-italic.woff2") format("woff2");
-  font-style: italic;
-  font-display: swap;
-}
 
 :root {
   --paper: #e9dfc9;
@@ -16,7 +10,6 @@
   --quiet: #8a8274;
   --faint: #565148;
   --rose: #e0365f;
-  --split: 62%;
   font-family: "Xanh Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
@@ -41,26 +34,11 @@ html, body {
 [data-phase="rose"] #scene { cursor: grab; }
 [data-phase="rose"] #scene:active { cursor: grabbing; }
 
-/* Tall screens: scene above, code below. */
 #stage {
   position: fixed;
-  inset: 0 0 auto;
-  height: var(--split);
+  inset: 0;
   pointer-events: none;
 }
-#code {
-  position: fixed;
-  inset: var(--split) 0 0;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-  opacity: 0;
-  transition: opacity 2s;
-  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent);
-  mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent);
-}
-[data-phase] #code { opacity: 1; }
 
 /* Text over the scene */
 #caption, #hint {
@@ -119,37 +97,7 @@ button:focus-visible {
 #sound[aria-pressed="false"] { color: var(--faint); }
 [hidden] { display: none !important; }
 
-/* The code */
-#sheet {
-  position: relative;
-  padding: 8px 20px 0;
-  counter-reset: line;
-  font: 11px/1.62 "Xanh Mono", ui-monospace, Menlo, Consolas, monospace;
-  color: #8f8779;
-  will-change: transform;
-}
-#sheet div { min-height: 1.62em; white-space: pre; }
-#sheet div::before {
-  counter-increment: line;
-  content: counter(line);
-  display: inline-block;
-  width: 3ch;
-  margin-right: 2ch;
-  text-align: right;
-  color: #3f3b34;
-}
-#sheet .c { color: #6b6457; font-style: italic; }
-#sheet .k { color: #b04a5f; }
-#sheet .s { color: #7f9a80; }
-#sheet .n { color: #b89a6c; }
-#sheet .last { color: var(--rose); font-style: italic; }
-#sheet .last:empty { visibility: hidden; }
-
-/* Wide screens: code beside the scene. */
 @media (min-aspect-ratio: 1/1) {
-  #stage { inset: 0 0 0 auto; width: var(--split); height: auto; }
-  #code { inset: 0 var(--split) 0 0; }
-  #sheet { padding-left: clamp(16px, 3vw, 56px); font-size: clamp(9.5px, 0.35rem + 0.55vw, 15px); }
   #again { left: auto; right: calc(env(safe-area-inset-right) + 104px); }
 }
 
@@ -162,7 +110,7 @@ button:focus-visible {
 
 /* Without WebGL */
 #plain { display: none; }
-[data-phase="plain"] :is(#stage, #code, #scene, #sound) { display: none; }
+[data-phase="plain"] :is(#stage, #scene, #sound) { display: none; }
 [data-phase="plain"] #plain { display: grid; place-items: center; height: 100%; padding: 24px; }
 #plain-text {
   padding: 3.5rem 2rem;

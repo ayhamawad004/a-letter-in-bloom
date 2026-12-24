@@ -2,12 +2,11 @@ import { LETTER } from "./letter.js";
 import { layout, FLOWER_Y } from "./scene.js";
 import { createRenderer } from "./gl.js";
 import { createPetals } from "./petals.js";
-import { createCode } from "./code.js";
 import { createSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
-const canvas = $("scene"), panel = $("code");
+const canvas = $("scene");
 const caption = $("caption"), hint = $("hint"), voice = $("voice");
 const touchTarget = $("touch"), again = $("again"), soundButton = $("sound");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,12 +28,12 @@ const state = { ...START };
 const scene = { zoom: 0, drift: 0 };
 const view = {
   width: 1, height: 1, ratio: 1, x: 0, y: 0, scale: 100, unit: 100,
-  touch: new Float32Array(4), caret: new Float32Array(3), inPanel: () => false,
+  touch: new Float32Array(4), caret: new Float32Array(3),
 };
 const chars = layout(LETTER.lines);
 const sound = createSound();
 const petals = createPetals(calm);
-let renderer, code, stage, phase = "", quality = 2;
+let renderer, stage, phase = "", quality = 2;
 
 function setPhase(name) {
   phase = name;
@@ -121,20 +120,17 @@ async function story() {
   spin.speed = 0;
   view.caret[2] = 0;
   petals.clear();
-  code?.reset();
   again.hidden = true;
   hush(hint);
   hush(caption);
   voice.textContent = "";
   setPhase("weaving");
 
-  code?.goTo("the envelope");
   await wait(calm ? 0 : 0.4);
   say(caption, LETTER.greeting);
   await tween(state, "uWeave", 1, calm ? 0.6 : 2.4, ease.linear);
 
   setPhase("sealed");
-  code?.goTo("the seal");
   offer("Break the heart seal and open the letter");
   say(hint, coarse ? "touch the heart to open it" : "click the heart to open it");
   await tapped();
@@ -144,7 +140,6 @@ async function story() {
   hush(hint);
   hush(caption);
   sound.start();
-  code?.goTo("the letter");
   if (calm) {
     await tween(state, "uFade", 0, 0.4);
     Object.assign(state, { uSplit: 1, uFlap: 1, uRise: 1 });
@@ -176,12 +171,10 @@ async function story() {
   view.caret[2] = 0;
   hush(hint);
   hush(caption);
-  code?.goTo("letting go");
   if (calm) {
     await tween(state, "uFade", 0, 0.5);
     Object.assign(state, { uUndo: 1, uGather: 1, uBloom: 1 });
     scene.zoom = 1;
-    code?.goTo("the bloom");
     await tween(state, "uFade", 1, 0.9);
   } else {
     tween(state, "uSpin", 10.5, 6.6, ease.inOut);
@@ -190,7 +183,6 @@ async function story() {
     await wait(2.25);
     await tween(state, "uGather", 1, 3.7, ease.linear);
     setPhase("bud");
-    code?.goTo("the bloom");
     await wait(0.8);
     setPhase("blooming");
     sound.bloom();
@@ -201,34 +193,25 @@ async function story() {
   setPhase("rose");
   voice.textContent = LETTER.ending;
   say(caption, LETTER.ending);
-  code?.goTo("end");
-  await wait(1.6);
-  for (let i = 1; i <= LETTER.lastLine.length; i++) {
-    code?.type(LETTER.lastLine.slice(0, i));
-    if (!calm) await wait(0.055);
-  }
+  await wait(2.6);
   say(hint, coarse ? "it turns with your finger" : "drag to turn it");
   again.hidden = false;
 }
 
-/* Layout: the scene takes 62% of the screen and its code the other 38%,
-   stacked on tall screens and side by side on wide ones. */
+/* Layout */
 
 function measure() {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   const box = $("stage").getBoundingClientRect();
-  const p = panel.getBoundingClientRect();
   stage = { x: box.left, y: box.top, w: box.width, h: box.height };
   Object.assign(view, {
     width, height,
     ratio: Math.min(window.devicePixelRatio || 1, quality),
-    inPanel: (x, y) => x > p.left && x < p.right && y > p.top && y < p.bottom,
   });
   stage.letter = Math.min(stage.w / 3.5, stage.h / 4.9, 230);
   // The rose fits between the caption above it and the hint below.
   stage.top = caption.offsetTop + parseFloat(getComputedStyle(caption).fontSize) * 1.3 + 10;
   stage.rose = Math.min(stage.w / 3.1, (stage.h - stage.top - 48) / 5.05);
-  code?.resize();
   frameView();
   place();
 }
@@ -238,7 +221,8 @@ function frameView() {
   view.scale = view.unit = stage.letter + (stage.rose - stage.letter) * z;
   view.x = stage.x + stage.w / 2;
   const letterY = stage.y + stage.h * 0.5 + state.uRise * stage.letter * 0.18;
-  const roseY = stage.y + stage.top + 2.6 * stage.rose;
+  const spare = Math.max(0, stage.h - stage.top - 48 - 5.05 * stage.rose);
+  const roseY = stage.y + stage.top + spare * 0.4 + 2.6 * stage.rose;
   view.y = letterY + (roseY - letterY) * z;
 }
 
@@ -254,7 +238,7 @@ function place() {
     left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`,
   });
   hint.style.left = caption.style.left = `${cx}px`;
-  const below = phase === "rose" ? stage.h : cy + (open ? 1.65 : 1.03) * s + 24;
+  const below = phase === "rose" ? cy + 2.43 * stage.rose + 30 : cy + (open ? 1.65 : 1.03) * s + 24;
   hint.style.top = `${Math.min(below, stage.h - 22)}px`;
 }
 
@@ -377,7 +361,6 @@ function frame(now) {
 
   frameView();
   petals.step(dt, state.uTime, scene.drift, view);
-  code?.step(dt, calm);
   renderer.draw(state, view, petals.data, petals.count, petals.front);
 }
 
@@ -396,7 +379,6 @@ async function begin() {
     setPhase("plain"); // no WebGL: the words still arrive
     return;
   }
-  code = await createCode(panel, $("sheet")).catch(() => null);
 
   canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
   canvas.addEventListener("webglcontextrestored", () => renderer.setup());
