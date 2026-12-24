@@ -122,7 +122,6 @@ function atlas(gl, chars, font) {
   c.width = size * 16;
   c.height = size * 8;
   const g = c.getContext("2d");
-  g.font = `${size * 0.8}px ${font}`;
   g.textAlign = "center";
   g.textBaseline = "alphabetic";
   g.fillStyle = g.strokeStyle = "#fff";
@@ -130,6 +129,10 @@ function atlas(gl, chars, font) {
   g.lineJoin = "round";
   chars.forEach((entry, i) => {
     const at = [[...entry].slice(1).join(""), (i % 16 + 0.5) * size, (Math.floor(i / 16) + 0.7) * size];
+    // Emoji and other wide marks are scaled to sit in the line.
+    g.font = `${size * 0.8}px ${font}`;
+    const wide = g.measureText(at[0]).width;
+    if (wide > size * 0.62) g.font = `${(size * 0.8 * size * 0.62) / wide}px ${font}`;
     g.fillText(...at);
     if (entry[0] === "b") g.strokeText(...at);
   });

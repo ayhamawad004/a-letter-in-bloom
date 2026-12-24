@@ -4,8 +4,8 @@ export const LETTER = {
   name: "Zeyen",
   greeting: "a letter for Zeyen",
 
-  // The letter itself: one to four lines, about 30 characters each.
-  // The last line is written in red ink.
+  // The letter itself: one entry per thought. Long ones wrap by
+  // themselves and the page grows to fit. The last is written in red ink.
   lines: [
     "I'm sorry I've been a little busy lately and haven't had as much time for you as I'd like,",
     "I really wish I could spend more time with you",

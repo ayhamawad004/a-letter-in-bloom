@@ -1,5 +1,5 @@
 import { LETTER } from "./letter.js";
-import { layout, FLOWER_Y } from "./scene.js";
+import { layout, PAPER, FLOWER_Y } from "./scene.js";
 import { createRenderer } from "./gl.js";
 import { createPetals } from "./petals.js";
 import { createSound } from "./sound.js";
@@ -30,7 +30,7 @@ const view = {
   width: 1, height: 1, ratio: 1, x: 0, y: 0, scale: 100, unit: 100,
   touch: new Float32Array(4), caret: new Float32Array(3),
 };
-const chars = layout(LETTER.lines);
+const chars = layout();
 const sound = createSound();
 const petals = createPetals(calm);
 let renderer, stage, phase = "", quality = 2;
@@ -94,19 +94,21 @@ function offer(label) {
 }
 
 async function typeLetter() {
+  const pace = clamp(10 / chars.length, 0.03, 0.05); // long letters type a little faster
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i], next = chars[i + 1];
     state.uTyped = i + 1;
     view.caret[0] = c.x + c.step * 0.85;
     view.caret[1] = c.y;
     if (calm) continue;
-    let pause = 0.05 + Math.random() * 0.035;
+    let pause = pace + Math.random() * 0.03;
     if (/[,.]/.test(c.char)) pause += 0.22;
     if (next && next.line !== c.line) {
-      await wait(0.38);
+      const turn = next.part !== c.part; // a new thought, not just a new row
+      await wait(turn ? 0.38 : 0.06);
       view.caret[0] = next.x - next.step * 0.4;
       view.caret[1] = next.y;
-      pause = next.last ? 0.75 : 0.35;
+      pause = turn ? (next.last ? 0.75 : 0.35) : 0.05;
     }
     await wait(pause);
   }
@@ -164,7 +166,7 @@ async function story() {
   await wait(1.6);
   offer("Let the letter become a rose");
   say(hint, coarse ? "now touch the letter" : "now click the letter");
-  await tapped(20);
+  await tapped(Math.max(20, chars.length * 0.2));
 
   setPhase("becoming");
   touchTarget.hidden = true;
@@ -208,7 +210,7 @@ function measure() {
     width, height,
     ratio: Math.min(window.devicePixelRatio || 1, quality),
   });
-  stage.letter = Math.min(stage.w / 3.5, stage.h / 4.9, 230);
+  stage.letter = Math.min(stage.w / 3.5, stage.h / (PAPER.shown + 3.2), 230);
   // The rose fits between the caption above it and the hint below.
   stage.top = caption.offsetTop + parseFloat(getComputedStyle(caption).fontSize) * 1.3 + 10;
   stage.rose = Math.min(stage.w / 3.1, (stage.h - stage.top - 48) / 5.05);
@@ -220,7 +222,7 @@ function frameView() {
   const z = scene.zoom;
   view.scale = view.unit = stage.letter + (stage.rose - stage.letter) * z;
   view.x = stage.x + stage.w / 2;
-  const letterY = stage.y + stage.h * 0.5 + state.uRise * stage.letter * 0.18;
+  const letterY = stage.y + stage.h * 0.5 + state.uRise * stage.letter * ((PAPER.shown - 1.24) / 2 + 0.06);
   const spare = Math.max(0, stage.h - stage.top - 48 - 5.05 * stage.rose);
   const roseY = stage.y + stage.top + spare * 0.4 + 2.6 * stage.rose;
   view.y = letterY + (roseY - letterY) * z;
@@ -232,7 +234,7 @@ function place() {
   const s = stage.letter, cx = stage.w / 2, cy = view.y - stage.y; // relative to #stage
   const open = state.uRise > 0.5;
   const box = open
-    ? { x: cx - 1.46 * s, y: cy - 1.88 * s, w: 2.92 * s, h: 1.45 * s }
+    ? { x: cx - 1.46 * s, y: cy - (PAPER.shown + 0.41) * s, w: PAPER.w * s, h: PAPER.shown * s }
     : { x: cx - 1.6 * s, y: cy - 1.03 * s, w: 3.2 * s, h: 2.06 * s };
   Object.assign(touchTarget.style, {
     left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`,

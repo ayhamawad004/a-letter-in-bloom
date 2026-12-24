@@ -20,7 +20,7 @@ Any static server works. Opening `index.html` straight from disk does not, becau
 
 ## Make it yours
 
-All the words live in [`js/letter.js`](js/letter.js): the greeting, the lines of the letter and the closing words over the rose. Keep the letter to one to four lines of about 30 characters, in a Latin alphabet (joined scripts such as Arabic would need a different text renderer).
+All the words live in [`js/letter.js`](js/letter.js): the greeting, the lines of the letter and the closing words over the rose. Long lines wrap and the page grows to fit, comfortably up to about 300 characters. Use a Latin alphabet (joined scripts such as Arabic would need a different text renderer).
 
 ## Deploy
 

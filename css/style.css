@@ -113,10 +113,11 @@ button:focus-visible {
 [data-phase="plain"] :is(#stage, #scene, #sound) { display: none; }
 [data-phase="plain"] #plain { display: grid; place-items: center; height: 100%; padding: 24px; }
 #plain-text {
+  max-width: 40ch;
   padding: 3.5rem 2rem;
   background: var(--paper);
   color: #2a1f1a;
-  line-height: 2.2;
+  line-height: 1.9;
   text-align: center;
   white-space: pre-line;
 }

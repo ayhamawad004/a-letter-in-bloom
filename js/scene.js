@@ -9,7 +9,6 @@ const CELL = [0.03, 0.046]; // one typed letter
 
 export const HINGE = H / 2;
 export const TIP = -0.14;
-export const PAPER = { w: 2.92, h: 2 };
 
 // the envelope, the paper and the rose are
 // all woven from the words of the letter
@@ -90,28 +89,67 @@ function heart(add) {
 
 // ---- the letter
 
-export function layout(lines) {
-  const longest = max(26, ...lines.map((l) => l.length));
-  const step = (PAPER.w * 0.88) / longest;
-  const gap = 1.42 / (lines.length + 1);
+const COLUMNS = 34; // longer lines wrap here
+const LEADING = 0.215;
+
+const graphemes = (s) =>
+  Intl.Segmenter
+    ? [...new Intl.Segmenter().segment(s)].map((g) => g.segment)
+    : [...s.replace(/\uFE0F/g, "")];
+
+function wrap(line) {
+  const rows = [[]];
+  for (const word of line.split(/\s+/).map(graphemes)) {
+    let row = rows[rows.length - 1];
+    if (row.length && row.length + 1 + word.length > COLUMNS)
+      rows.push((row = []));
+    if (row.length) row.push(" ");
+    row.push(...word);
+  }
+  return rows;
+}
+
+const paragraphs = LETTER.lines.map(wrap);
+const long = paragraphs.some((p) => p.length > 1);
+const rowCount = paragraphs.flat().length;
+// short letters are set like a verse, long ones like a page
+const leading = long ? LEADING : 1.42 / (rowCount + 1);
+const spaces = long ? 0.55 * (paragraphs.length - 1) : 0;
+const shown = long
+  ? max(1.47, (rowCount - 1 + spaces) * leading + 0.62)
+  : 1.47;
+
+// the page grows with the letter; the foot stays in the envelope
+export const PAPER = { w: 2.92, h: shown + 0.53, shown };
+const FOOT = -1;
+
+export function layout() {
+  const longest = max(26, ...paragraphs.flat().map((r) => r.length));
+  const step = (PAPER.w * 0.86) / longest;
   const out = [];
-  lines.forEach((line, n) => {
-    const left = (-(line.length - 1) * step) / 2;
-    const y = PAPER.h / 2 - gap * (n + 1);
-    [...line].forEach((char, i) => {
-      const x = left + i * step;
-      const last = n === lines.length - 1;
-      out.push({ char, x, y, step, last, line: n });
-    });
+  let row = 0;
+  let y = FOOT + PAPER.h - (long ? 0.33 : leading);
+  paragraphs.forEach((rows, n) => {
+    for (const chars of rows) {
+      const width = long ? longest : chars.length;
+      const left = (-(width - 1) * step) / 2;
+      const last = n === paragraphs.length - 1;
+      chars.forEach((char, i) =>
+        out.push({ char, x: left + i * step, y, step, last, line: row, part: n }));
+      row++;
+      y -= leading;
+    }
+    if (long) y -= leading * 0.55;
   });
   return out;
 }
 
 function paper(add) {
   const { w, h } = PAPER;
-  weave(w, h, CELL, (x, y, i) => {
+  weave(w, h, CELL, (x, v, i) => {
+    const y = v + h / 2 + FOOT;
     const rx = w / 2 - abs(x) - 0.09;
-    const ry = h / 2 - abs(y) - 0.09;
+    const ry = h / 2 - abs(v) - 0.09;
     const onX = abs(rx) < CELL[0] / 2 && ry > -0.02;
     const onY = abs(ry) < CELL[1] / 2 && rx > -0.02;
     const rule = onX || onY ? 0.84 : 1;
@@ -205,11 +243,11 @@ export function compose() {
   envelope(add);
   paper(add);
   heart(add);
-  layout(LETTER.lines).forEach((c, i) => {
+  layout().forEach((c, i) => {
     if (c.char === " ") return;
     ink.push({
       ...c, kind: INK, z: 0.01, order: i,
-      shade: c.last ? 1 : 0, size: c.step * 1.95,
+      shade: c.last ? 1 : 0, size: min(0.2, c.step * 1.95),
     });
   });
 
@@ -248,6 +286,7 @@ varying vec2 vCell;
 varying float vSolid, vAlpha;
 
 const float PI = 3.14159265;
+const float PAGE = ${PAPER.h.toFixed(4)};
 
 mat2 turn(float a) {
   float c = cos(a), s = sin(a);
@@ -278,8 +317,11 @@ vec3 sealed(vec3 p, float kind) {
     p.z = mix(0.06, -0.07, uFlap) + d * sin(a);
   }
   if (kind == 6.0) p.xy = uCaret.xy;
-  if (kind == 3.0 || kind >= 5.0)
+  if (kind == 3.0 || kind >= 5.0) {
+    // folded inside the envelope, it opens as it rises
+    p.y = (p.y + 1.0) * mix(2.0 / PAGE, 1.0, uRise) - 1.0;
     p.y += 1.5 * uRise;
+  }
   p.y += drop;
   return p;
 }
@@ -332,7 +374,7 @@ void main() {
   bool written = kind >= 5.0;
 
   vec3 from = sealed(aFrom.xyz, kind);
-  float wait = 0.42 * abs(from.y - 0.35) / 1.8;
+  float wait = min(0.42, 0.23 * abs(from.y - 0.35));
   wait += 0.22 * hash(seed + 3.0);
   float a = clamp(uUndo * 1.65 - wait, 0.0, 1.0);
   a = smoothstep(0.0, 1.0, a);

@@ -4,6 +4,8 @@ import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.mjs";
+import { LETTER } from "../js/letter.js";
+import { layout } from "../js/scene.js";
 
 const live = process.argv.find((a) => a.startsWith("http"));
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7) ?? "";
@@ -54,6 +56,11 @@ async function scenario(name, options, body, before) {
       if (document.documentElement.scrollWidth > innerWidth) bad.push("page scrolls sideways");
       return bad;
     }),
+    // Height of one typed letter and position of the page, in CSS pixels.
+    readable: () => page.evaluate((step) => {
+      const { view, canvas } = window.scene, r = document.getElementById("touch").getBoundingClientRect();
+      return { advance: +(step * view.scale).toFixed(1), top: Math.round(r.top), inside: r.top >= 0 && r.left >= 0 && r.right <= canvas.clientWidth };
+    }, layout()[0].step),
     async settled(ms = 900) { await page.waitForTimeout(ms); },
   };
   try {
@@ -77,7 +84,7 @@ const scenarios = [
   () => scenario("desktop", desktop, async (t) => {
     const { page, check } = t;
     await t.phase("sealed");
-    check("caption greets", (await page.textContent("#caption")) === "a letter for Zeyen");
+    check("caption greets", (await page.textContent("#caption")) === LETTER.greeting);
     check("silent before the first click", (await t.sound()).context === undefined);
     await t.settled(1500);
     check("layout while sealed", !(await t.fits()).length, await t.fits());
@@ -93,8 +100,8 @@ const scenarios = [
     await page.click("#sound"); await t.settled(1800);
     check("sound button unmutes", (await t.sound()).gain > 0.7, await t.sound());
     await t.phase("written");
-    check("whole letter typed", (await t.get("uTyped")) === 67, await t.get("uTyped"));
-    check("letter given to screen readers", (await page.textContent("#voice")) === "If I could give you one thing, I'd let you see yourself the way I do.");
+    check("whole letter typed", (await t.get("uTyped")) === layout().length, await t.get("uTyped"));
+    check("letter given to screen readers", (await page.textContent("#voice")) === LETTER.lines.join(" "));
     await page.waitForSelector("#touch:not([hidden])"); await t.settled();
     check("layout with letter", !(await t.fits()).length, await t.fits());
     await page.click("#touch");
@@ -102,7 +109,7 @@ const scenarios = [
     check("fully bloomed", (await t.get("uBloom")) === 1 && (await t.get("uGather")) === 1);
     await page.waitForSelector("#again:not([hidden])"); await t.settled(1800);
     check("layout with rose", !(await t.fits()).length, await t.fits());
-    check("closing words", (await page.textContent("#caption")) === "sorry zeyen, love you SM <3");
+    check("closing words", (await page.textContent("#caption")) === LETTER.ending);
     check("no code on screen", (await page.locator("#code, pre").count()) === 0);
     await t.shot("rose");
     const yaw = await t.get("uYaw");
@@ -131,6 +138,8 @@ const scenarios = [
     await page.tap("#touch"); await t.phase("written"); await page.waitForSelector("#touch:not([hidden])"); await t.settled();
     check("music plays after a tap", (await t.sound()).context === "running");
     check("layout with letter", !(await t.fits()).length, await t.fits());
+    check("letter is readable", (await t.readable()).inside && (await t.readable()).advance >= 7, await t.readable());
+    await t.shot("letter");
     await page.tap("#touch"); await t.phase("rose"); await page.waitForSelector("#again:not([hidden])"); await t.settled(1500);
     check("layout with rose", !(await t.fits()).length, await t.fits());
     await t.shot("rose");
@@ -155,7 +164,7 @@ const scenarios = [
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForSelector("#touch:not([hidden])"); await t.settled();
     check("resizing keeps the layout", !(await t.fits()).length, await t.fits());
     await t.shot("resized");
-    await t.phase("becoming", 25000);
+    await t.phase("becoming", 60000);
     check("letter moves on by itself if untouched", true);
     await page.evaluate(() => { const g = window.scene.canvas.getContext("webgl").getExtension("WEBGL_lose_context"); g.loseContext(); setTimeout(() => g.restoreContext(), 400); });
     await t.phase("rose"); await t.settled(500);
@@ -184,7 +193,7 @@ const scenarios = [
 
   () => scenario("no WebGL", phone, async (t) => {
     await t.phase("plain");
-    t.check("shows the letter as text", (await t.page.innerText("#plain-text")).includes("the way I do."));
+    t.check("shows the letter as text", (await t.page.innerText("#plain-text")).includes(LETTER.lines.at(-1)));
     await t.shot("plain");
   }, (page) => page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -207,6 +216,8 @@ const scenarios = [
       t.check(`${width}x${height} sealed`, !(await t.fits()).length, await t.fits());
       await t.page.click("#touch"); await t.phase("written"); await t.page.waitForSelector("#touch:not([hidden])"); await t.settled();
       t.check(`${width}x${height} letter`, !(await t.fits()).length, await t.fits());
+      const r = await t.readable();
+      t.check(`${width}x${height} letter is readable (${r.advance}px per character)`, r.inside && r.advance >= (height < 480 ? 4.5 : 6), r);
       await t.shot("letter");
       await t.page.click("#touch"); await t.phase("rose"); await t.page.waitForSelector("#again:not([hidden])"); await t.settled(1500);
       t.check(`${width}x${height} rose`, !(await t.fits()).length, await t.fits());
