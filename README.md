@@ -4,6 +4,8 @@ An envelope closed with a heart. Break the seal, the letter slides out and types
 
 Everything on screen is woven from typed letters. The envelope is made of the words of the letter, the heart is made of a name, and the rose is built from those same characters. Beside it scrolls the code that is drawing it: the panel loads the real `js/scene.js` and follows along section by section.
 
+Live: https://ayhamawad004.github.io/a-letter-in-bloom/
+
 Plain HTML, CSS, JavaScript and WebGL. No framework, no build step, no runtime dependencies, no tracking.
 
 ## Run it
